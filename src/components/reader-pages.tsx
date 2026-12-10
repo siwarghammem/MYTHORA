@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useUniverse, uploadImage } from "./universe-provider";
 import { BookCard, BookCover } from "./book-card";
 import { universeOptions } from "@/lib/universe.functions";
-import { filterBooks, genres, genreFR, type Post, type Listing } from "@/lib/mythora";
+import { filterBooks, genres, genreFR, domainLabel, type Post, type Listing } from "@/lib/mythora";
 import { supabase } from "@/integrations/supabase/client";
 export function PageHeading({
   title,
@@ -187,7 +187,7 @@ export function LibraryPage({ initialGenre = "" }: { initialGenre?: string }) {
   );
 }
 export function BookDetailPage({ bookId }: { bookId: string }) {
-  const { t, user, requireUser, refresh, reading } = useUniverse();
+  const { t, user, requireUser, refresh, reading, language } = useUniverse();
   const { data } = useSuspenseQuery(universeOptions);
   const book = data.books.find((b) => b.id === bookId);
   const [review, setReview] = useState("");
@@ -252,7 +252,7 @@ export function BookDetailPage({ bookId }: { bookId: string }) {
       <div className="detail-layout">
         <BookCover book={book} />
         <div>
-          <span className="genre-pill">{book.genre}</span>
+          <span className="genre-pill">{domainLabel(book.genre, language)}</span>
           <h1>{book.title}</h1>
           <p className="text-lg">
             {book.author} · {book.year}
@@ -355,7 +355,7 @@ export function BookDetailPage({ bookId }: { bookId: string }) {
 }
 export function PostCard({ post }: { post: Post }) {
   const { data } = useSuspenseQuery(universeOptions);
-  const { t, user, requireUser, refresh } = useUniverse();
+  const { t, user, requireUser, refresh, language } = useUniverse();
   const [expanded, setExpanded] = useState(false);
   const [comment, setComment] = useState("");
   const [parent, setParent] = useState<string | null>(null);
@@ -415,7 +415,7 @@ export function PostCard({ post }: { post: Post }) {
             post.display_name
           )}
           <small>
-            {new Date(post.created_at).toLocaleDateString()} · {post.genre}
+            {new Date(post.created_at).toLocaleDateString()} · {domainLabel(post.genre, language)}
           </small>
         </div>
         {post.user_id && post.user_id !== user?.id && (
@@ -541,16 +541,14 @@ export function CommunityPage() {
     try {
       const image_url = file ? await uploadImage(file, u.id) : null;
       const profile = data.profiles.find((p) => p.id === u.id);
-      const r = await supabase
-        .from("posts")
-        .insert({
-          user_id: u.id,
-          display_name: profile?.display_name ?? "Reader",
-          body: body.trim(),
-          genre: postGenre,
-          kind: postKind,
-          image_url,
-        });
+      const r = await supabase.from("posts").insert({
+        user_id: u.id,
+        display_name: profile?.display_name ?? "Reader",
+        body: body.trim(),
+        genre: postGenre,
+        kind: postKind,
+        image_url,
+      });
       if (r.error) throw r.error;
       setBody("");
       setFile(null);
@@ -590,7 +588,9 @@ export function CommunityPage() {
                   onChange={(e) => setPostGenre(e.target.value)}
                 >
                   {genres.map((g) => (
-                    <option key={g}>{g}</option>
+                    <option key={g} value={g}>
+                      {domainLabel(g, language)}
+                    </option>
                   ))}
                 </select>
                 <select
@@ -714,7 +714,7 @@ export function CommunityPage() {
   );
 }
 export function MarketplacePage() {
-  const { t, user, requireUser, refresh } = useUniverse();
+  const { t, user, requireUser, refresh, language } = useUniverse();
   const { data } = useSuspenseQuery(universeOptions);
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("");
@@ -731,18 +731,16 @@ export function MarketplacePage() {
     setBusy(true);
     try {
       const image_url = file ? await uploadImage(file, u.id) : null;
-      const r = await supabase
-        .from("listings")
-        .insert({
-          user_id: u.id,
-          title: String(f.get("title")).trim(),
-          description: String(f.get("description")).trim(),
-          condition: String(f.get("condition")),
-          price: Number(f.get("price")),
-          location: String(f.get("location")).trim(),
-          kind: String(f.get("kind")),
-          image_url,
-        });
+      const r = await supabase.from("listings").insert({
+        user_id: u.id,
+        title: String(f.get("title")).trim(),
+        description: String(f.get("description")).trim(),
+        condition: String(f.get("condition")),
+        price: Number(f.get("price")),
+        location: String(f.get("location")).trim(),
+        kind: String(f.get("kind")),
+        image_url,
+      });
       if (r.error) throw r.error;
       form.reset();
       setOpen(false);
@@ -907,10 +905,10 @@ export function MarketplacePage() {
                       )
                     : `€${Number(l.price).toFixed(2)}`}
                 </strong>
-                <span className="genre-pill">{l.status}</span>
+                <span className="genre-pill">{domainLabel(l.status, language)}</span>
               </div>
               <p>
-                {l.condition} · {l.location}
+                {domainLabel(l.condition, language)} · {l.location}
               </p>
               <p>{l.description}</p>
               {l.user_id === user?.id ? (
@@ -927,7 +925,9 @@ export function MarketplacePage() {
                   }}
                 >
                   {["Available", "Reserved", "Sold", "Borrowed"].map((s) => (
-                    <option key={s}>{s}</option>
+                    <option key={s} value={s}>
+                      {domainLabel(s, language)}
+                    </option>
                   ))}
                 </select>
               ) : l.user_id ? (
@@ -962,7 +962,7 @@ export function MarketplacePage() {
 }
 export function DiscussionsPage() {
   const { data } = useSuspenseQuery(universeOptions);
-  const { t, requireUser, user, refresh } = useUniverse();
+  const { t, requireUser, user, refresh, language } = useUniverse();
   const [active, setActive] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [body, setBody] = useState("");
@@ -972,14 +972,12 @@ export function DiscussionsPage() {
     const u = requireUser();
     if (!u) return;
     const f = new FormData(e.currentTarget);
-    const r = await supabase
-      .from("discussions")
-      .insert({
-        user_id: u.id,
-        title: String(f.get("title")).trim(),
-        body: String(f.get("body")).trim(),
-        genre: String(f.get("genre")),
-      });
+    const r = await supabase.from("discussions").insert({
+      user_id: u.id,
+      title: String(f.get("title")).trim(),
+      body: String(f.get("body")).trim(),
+      genre: String(f.get("genre")),
+    });
     if (r.error) toast.error(r.error.message);
     else {
       setOpen(false);
@@ -1035,7 +1033,9 @@ export function DiscussionsPage() {
           />
           <select name="genre">
             {genres.map((g) => (
-              <option key={g}>{g}</option>
+              <option key={g} value={g}>
+                {domainLabel(g, language)}
+              </option>
             ))}
           </select>
           <Button type="submit">{t("Publish discussion", "Publier la discussion")}</Button>
@@ -1056,7 +1056,7 @@ export function DiscussionsPage() {
           <article className="discussion-row" key={d.id}>
             <div className="flex justify-between items-center gap-3">
               <div>
-                <span className="genre-pill">{d.genre}</span>
+                <span className="genre-pill">{domainLabel(d.genre, language)}</span>
                 <h3 className="!mt-3">{d.title}</h3>
               </div>
               <Button
@@ -1243,7 +1243,7 @@ export function MessagesPage({ initialReader = "" }: { initialReader?: string })
   );
 }
 export function ProfilePage({ readerId }: { readerId?: string }) {
-  const { t, user, reading, refresh } = useUniverse();
+  const { t, user, reading, refresh, language } = useUniverse();
   const { data } = useSuspenseQuery(universeOptions);
   const id = readerId ?? user?.id;
   const profile = data.profiles.find((p) => p.id === id);
@@ -1341,7 +1341,7 @@ export function ProfilePage({ readerId }: { readerId?: string }) {
                       value={g}
                       defaultChecked={profile.favorite_genres.includes(g)}
                     />
-                    {g}
+                    {domainLabel(g, language)}
                   </label>
                 ))}
               </div>
@@ -1376,7 +1376,7 @@ export function ProfilePage({ readerId }: { readerId?: string }) {
           <div className="flex gap-2 mb-8">
             {profile.favorite_genres.map((g) => (
               <span key={g} className="genre-pill">
-                {g}
+                {domainLabel(g, language)}
               </span>
             ))}
           </div>
@@ -1392,7 +1392,9 @@ export function ProfilePage({ readerId }: { readerId?: string }) {
                     return b ? (
                       <div key={r.book_id}>
                         <BookCard book={b} />
-                        <span className="genre-pill inline-block mt-3">{r.status}</span>
+                        <span className="genre-pill inline-block mt-3">
+                          {domainLabel(r.status, language)}
+                        </span>
                       </div>
                     ) : null;
                   })}
@@ -1424,7 +1426,7 @@ export function ProfilePage({ readerId }: { readerId?: string }) {
             .map((l) => (
               <div key={l.id} className="notification">
                 <span>{l.title}</span>
-                <span>{l.status}</span>
+                <span>{domainLabel(l.status, language)}</span>
                 <Link to="/marketplace" className="text-gold">
                   {t("View listing", "Voir l’annonce")} →
                 </Link>
@@ -1439,7 +1441,9 @@ export function ProfilePage({ readerId }: { readerId?: string }) {
                   <div key={r.id} className="notification">
                     <div>
                       {listing?.title}
-                      <small className="block text-muted-foreground mt-2">{r.status}</small>
+                      <small className="block text-muted-foreground mt-2">
+                        {domainLabel(r.status, language)}
+                      </small>
                     </div>
                     {listing?.user_id === user?.id && r.status === "Pending" && (
                       <div className="flex gap-3">

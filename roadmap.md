@@ -1,6 +1,7 @@
 # MYTHORA
-- [ ] Build shared fantasy design, navigation, themes, and English/French text.
-- [ ] Connect accounts and persistent reader data.
-- [ ] Build home, library, book detail, community, marketplace, discussions, messages, profiles, and notifications.
-- [ ] Verify navigation, search, theme persistence, and account-backed interactions.
+- [x] Build shared fantasy design, navigation, themes, and English/French interface text.
+- [x] Connect accounts and persistent reader data.
+- [x] Build home, library, book detail, community, marketplace, discussions, messages, profiles, and notifications.
+- [x] Verify navigation, search, theme persistence, French interface, and mobile layouts; 19 automated tests passed.
+- [ ] Verify account-backed interactions end-to-end — blocked because temporary test-reader permission was declined; no user account exists for self-sign-in.
 - [x] Explain how to connect GitHub and distinguish code sync from publishing the live app.

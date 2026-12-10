@@ -36,6 +36,29 @@ export const genreFR: Record<string, string> = {
   "Science Fiction": "Science-fiction",
   Classics: "Classiques",
 };
+const domainFR: Record<string, string> = {
+  ...genreFR,
+  Available: "Disponible",
+  Reserved: "Réservé",
+  Sold: "Vendu",
+  Borrowed: "Emprunté",
+  "Want to Read": "À lire",
+  "Currently Reading": "En cours",
+  Finished: "Terminé",
+  "Like new": "Comme neuf",
+  "Very good": "Très bon",
+  Good: "Bon",
+  Fair: "Correct",
+  Pending: "En attente",
+  Accepted: "Accepté",
+  Declined: "Refusé",
+  Sell: "Vente",
+  Free: "Don",
+  Lend: "Prêt",
+};
+export function domainLabel(value: string, language: string) {
+  return language === "FR" ? (domainFR[value] ?? value) : value;
+}
 export function filterBooks(
   books: Book[],
   search: string,
