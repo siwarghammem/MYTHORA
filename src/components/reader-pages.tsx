@@ -1449,6 +1449,7 @@ export function ProfilePage({ readerId }: { readerId?: string }) {
                             size="sm"
                             variant={s === "Accepted" ? "default" : "outline"}
                             onClick={async () => {
+                              if (!listing) return;
                               const result = await supabase
                                 .from("exchange_requests")
                                 .update({ status: s })
