@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,4 +28,13 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
+
+## Application architecture
+
+- Use a shared UniverseProvider inside the root query provider for reader identity, persistent appearance/language preferences, and private reading data; one auth subscriber prevents competing session updates.
+- Public content routes load bounded library/community data through the public universe server function and TanStack Query; signed-in actions use the generated browser client and owner-scoped RLS.
+- Keep reusable reading views outside the route directory; route files provide their own metadata and typed navigation contracts.
+- Store reader uploads in the private image bucket as object paths and resolve temporary signed URLs when rendering; durable paths avoid expired saved image links.
+- Keep all visual roles and atmosphere variations in the global CSS design system; six themes reuse stable page layouts.
