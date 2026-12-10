@@ -15,6 +15,20 @@
       "when": 1796926303026,
       "tag": "0001_reader_image_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796927608760,
+      "tag": "0002_restrict_unpublished_reader_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796927671498,
+      "tag": "0003_bind_shared_image_references_to_uploader",
+      "breakpoints": true
     }
   ]
 }

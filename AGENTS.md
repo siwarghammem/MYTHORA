@@ -37,4 +37,5 @@ use the editor.
 - Public content routes load bounded library/community data through the public universe server function and TanStack Query; signed-in actions use the generated browser client and owner-scoped RLS.
 - Keep reusable reading views outside the route directory; route files provide their own metadata and typed navigation contracts.
 - Store reader uploads in the private image bucket as object paths and resolve temporary signed URLs when rendering; durable paths avoid expired saved image links.
+- Permit image reads only for the uploader or paths referenced by readable profiles, posts, or listings; unattached uploads must not become public merely by sharing a bucket.
 - Keep all visual roles and atmosphere variations in the global CSS design system; six themes reuse stable page layouts.
